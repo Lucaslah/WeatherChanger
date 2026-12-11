@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0"
+clientSideOnly = true
+
+[[mods]]
+modId = "${mod_id}"
+version = "${version}"
+displayName = "Weather Changer"
+authors = "Lucaslah"
+description = '''
+Client side weather change for Minecraft
+'''
+iconFile = "icon.png"
+displayTest = "IGNORE_SERVER_VERSION"
+
+[[mixins]]
+config = "weatherchanger.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version},${minecraft_version_upper_bound})"
+ordering = "NONE"
+side = "CLIENT"
