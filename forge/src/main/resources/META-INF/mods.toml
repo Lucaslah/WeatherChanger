@@ -16,6 +16,9 @@ logoFile = "icon.png"
 displayTest = "IGNORE_SERVER_VERSION"
 features = {java_version = "[${java_version},)"}
 
+[[mixins]]
+config = "weatherchanger.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId = "forge"
 mandatory = true

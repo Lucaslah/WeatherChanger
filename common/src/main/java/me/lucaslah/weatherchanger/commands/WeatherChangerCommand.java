@@ -2,7 +2,6 @@ package me.lucaslah.weatherchanger.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.tree.LiteralCommandNode;
 import me.lucaslah.weatherchanger.WeatherChanger;
 import me.lucaslah.weatherchanger.command.Command;
 import me.lucaslah.weatherchanger.config.WcMode;
@@ -13,7 +12,12 @@ import static me.lucaslah.weatherchanger.WeatherChanger.sendClientMessage;
 public class WeatherChangerCommand extends Command {
     @Override
     public <T> void register(CommandDispatcher<T> dispatcher) {
-        LiteralArgumentBuilder<T> command = LiteralArgumentBuilder.literal("clientweather");
+        dispatcher.register(createCommand("clientweather"));
+        dispatcher.register(createCommand("cweather"));
+    }
+
+    private <T> LiteralArgumentBuilder<T> createCommand(String name) {
+        LiteralArgumentBuilder<T> command = LiteralArgumentBuilder.literal(name);
 
         command.then(LiteralArgumentBuilder.<T>literal("off")
                 .executes(context -> {
@@ -56,8 +60,7 @@ public class WeatherChangerCommand extends Command {
                 })
         );
 
-        LiteralCommandNode<T> node = dispatcher.register(command);
-        dispatcher.register(LiteralArgumentBuilder.<T>literal("cweather").redirect(node));
+        return command;
     }
 
     @Override

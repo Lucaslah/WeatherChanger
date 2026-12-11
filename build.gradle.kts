@@ -30,5 +30,5 @@ allprojects {
 }
 
 tasks.named("build") {
-    dependsOn(":fabric:build", ":forge:build")
+    dependsOn(":fabric:build", ":forge:build", ":neoforge:build")
 }
