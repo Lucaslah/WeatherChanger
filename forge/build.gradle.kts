@@ -26,10 +26,16 @@ extensions.configure<Any>("minecraft") {
             "configureEach" {
                 setProperty("workingDir", layout.projectDirectory.dir("run").asFile)
                 "systemProperty"("eventbus.api.strictRuntimeChecks", "true")
-                "args"("--mixin.config", mixinConfig)
+                "environment"("MOD_CLASSES", "{source_roots}")
             }
 
-            "register"("client")
+            "register"("client") {
+                "mods" {
+                    "create"(rootProject.property("mod_id").toString()) {
+                        "source"(sourceSets.main.get())
+                    }
+                }
+            }
             "register"("server") {
                 "args"("--nogui")
             }
@@ -106,6 +112,16 @@ tasks.named<org.gradle.jvm.tasks.Jar>("jar") {
 java {
     withSourcesJar()
     toolchain.languageVersion.set(org.gradle.jvm.toolchain.JavaLanguageVersion.of(rootProject.property("java_version").toString().toInt()))
+}
+
+tasks.withType<JavaExec>().configureEach {
+    javaLauncher.set(
+        javaToolchains.launcherFor {
+            languageVersion.set(
+                org.gradle.jvm.toolchain.JavaLanguageVersion.of(rootProject.property("java_version").toString().toInt())
+            )
+        }
+    )
 }
 
 publishing {

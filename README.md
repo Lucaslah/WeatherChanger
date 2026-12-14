@@ -20,7 +20,7 @@
 ## Overview
 Changes the weather on client side (only visible to you) to clear, rain, or thunder, this mod does not affect the server or send any packets to the server.
 
-Supports forge and fabric, requires the [Fabric API](https://modrinth.com/mod/P7dR8mSH) when using fabric
+Supports Fabric, Forge, and NeoForge. Fabric requires the [Fabric API](https://modrinth.com/mod/P7dR8mSH).
 
 ### In-Game Command Usage
 `/clientweather <off | clear | rain | thunder>`
@@ -56,12 +56,13 @@ Weather Changer versions, but are not supported.
 
 See the [GitHub releases](https://github.com/Lucaslah/WeatherChanger/releases) page for full release history.
 
-| Weather Changer Version | Minecraft Version | Mod loaders   | Latest Release |
-|-------------------------|-------------------|---------------|----------------|
-| v1.5.x                  | 26.1-26.2         | Fabric, Forge | [1.5.0](https://github.com/Lucaslah/WeatherChanger/releases/tag/1.5.0) |
-| v1.4.x                  | 26.1-26.2         | Fabric, Forge | [1.4.2](https://github.com/Lucaslah/WeatherChanger/releases/tag/1.4.2) |
-| v1.3.x                  | 1.21.9-1.21.11   | Fabric, Forge | [1.3.0-beta1](https://github.com/Lucaslah/WeatherChanger/releases/tag/1.3.0-beta1) |
-| v1.2.x                  | 1.21-1.21.8      | Fabric, Forge | [1.2.2](https://github.com/Lucaslah/WeatherChanger/releases/tag/1.2.2) |
+| Weather Changer Version | Minecraft Version | Mod loaders             | Latest Release |
+|-------------------------|-------------------|-------------------------|----------------|
+| v1.6.0                  | 26.4              | Fabric, Forge, NeoForge | [1.6.0](https://github.com/Lucaslah/WeatherChanger/releases/tag/1.6.0) |
+| v1.5.0                  | 26.3              | Fabric, Forge           | [1.5.0](https://github.com/Lucaslah/WeatherChanger/releases/tag/1.5.0) |
+| v1.4.x                  | 26.1-26.2         | Fabric, Forge           | [1.4.2](https://github.com/Lucaslah/WeatherChanger/releases/tag/1.4.2) |
+| v1.3.x                  | 1.21.9-1.21.11    | Fabric, Forge           | [1.3.0-beta1](https://github.com/Lucaslah/WeatherChanger/releases/tag/1.3.0-beta1) |
+| v1.2.x                  | 1.21-1.21.8       | Fabric, Forge           | [1.2.2](https://github.com/Lucaslah/WeatherChanger/releases/tag/1.2.2) |
 
 ------------------------------------------
 *Licensed under the [GNU Lesser General Public License v3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html) license.*

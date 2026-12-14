@@ -4,6 +4,7 @@ pluginManagement {
     plugins {
         id("net.fabricmc.fabric-loom") version providers.gradleProperty("fabric_loom_version").get()
         id("net.minecraftforge.gradle") version providers.gradleProperty("forge_gradle_version").get()
+        id("net.neoforged.moddev") version providers.gradleProperty("neoforge_moddev_version").get()
     }
 
     repositories {
@@ -15,6 +16,11 @@ pluginManagement {
         maven {
             name = "Forge"
             url = uri("https://maven.minecraftforge.net/")
+        }
+
+        maven {
+            name = "NeoForge"
+            url = uri("https://maven.neoforged.net/releases/")
         }
 
         maven {
@@ -39,6 +45,11 @@ dependencyResolutionManagement {
         maven {
             name = "Forge"
             url = uri("https://maven.minecraftforge.net/")
+        }
+
+        maven {
+            name = "NeoForge"
+            url = uri("https://maven.neoforged.net/releases/")
         }
 
         maven {
@@ -69,3 +80,4 @@ gradleEnterprise {
 
 include("fabric")
 include("forge")
+include("neoforge")

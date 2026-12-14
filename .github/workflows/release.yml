@@ -1,0 +1,159 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build without publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      minecraft_version: ${{ steps.version.outputs.minecraft_version }}
+      java_version: ${{ steps.version.outputs.java_version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.ref_type }}" != "tag" ]; then
+            echo "::error::Release must be run against a tag, not ${{ github.ref }}"
+            exit 1
+          fi
+          version="${GITHUB_REF_NAME#v}"
+          minecraft_version="$(grep -E '^minecraft_version\s*=' gradle.properties | cut -d= -f2- | tr -d ' \r')"
+          java_version="$(grep -E '^java_version\s*=' gradle.properties | cut -d= -f2- | tr -d ' \r')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "minecraft_version=$minecraft_version" >> "$GITHUB_OUTPUT"
+          echo "java_version=$java_version" >> "$GITHUB_OUTPUT"
+          echo "MOD_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: ./gradlew build
+
+      - name: Stage artifacts
+        shell: bash
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          mkdir -p dist
+          for loader in fabric forge neoforge; do
+            jar="$loader/build/libs/weather-changer-$loader-$version.jar"
+            test -f "$jar"
+            cp "$jar" "dist/weather-changer-$loader-$version.jar"
+          done
+          ls -l dist
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: jars
+          path: dist/*.jar
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: "!inputs.dry_run"
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      MINECRAFT_VERSION: ${{ needs.build.outputs.minecraft_version }}
+      JAVA_VERSION: ${{ needs.build.outputs.java_version }}
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v7
+        with:
+          name: jars
+          path: dist
+
+      - name: Publish Fabric
+        id: publish_fabric
+        uses: kir-antipov/mc-publish@v3
+        with:
+          modrinth-id: nhSHTGyl
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          curseforge-id: '682513'
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-tag: ${{ github.ref_name }}
+          github-generate-changelog: 'true'
+          files: dist/weather-changer-fabric-${{ env.VERSION }}.jar
+          name: Weather Changer ${{ env.VERSION }}
+          version: ${{ env.VERSION }}
+          loaders: fabric
+          environment: client
+          game-versions: ${{ env.MINECRAFT_VERSION }}
+          java: ${{ env.JAVA_VERSION }}
+          dependencies: fabric-api(required){modrinth:P7dR8mSH}{curseforge:fabric-api}
+
+      - name: Publish Forge
+        id: publish_forge
+        uses: kir-antipov/mc-publish@v3
+        with:
+          modrinth-id: nhSHTGyl
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          curseforge-id: '682513'
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-tag: ${{ github.ref_name }}
+          files: dist/weather-changer-forge-${{ env.VERSION }}.jar
+          name: Weather Changer ${{ env.VERSION }}
+          version: ${{ env.VERSION }}
+          loaders: forge
+          environment: client
+          game-versions: ${{ env.MINECRAFT_VERSION }}
+          java: ${{ env.JAVA_VERSION }}
+
+      - name: Publish NeoForge
+        id: publish_neoforge
+        uses: kir-antipov/mc-publish@v3
+        with:
+          modrinth-id: nhSHTGyl
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          curseforge-id: '682513'
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-tag: ${{ github.ref_name }}
+          files: dist/weather-changer-neoforge-${{ env.VERSION }}.jar
+          name: Weather Changer ${{ env.VERSION }}
+          version: ${{ env.VERSION }}
+          loaders: neoforge
+          environment: client
+          game-versions: ${{ env.MINECRAFT_VERSION }}
+          java: ${{ env.JAVA_VERSION }}
+
+      - name: Summary
+        shell: bash
+        run: |
+          {
+            echo "### Release ${{ env.VERSION }}"
+            echo "- GitHub: ${{ steps.publish_fabric.outputs.github-url }}"
+            echo "- Modrinth: ${{ steps.publish_fabric.outputs.modrinth-url }}"
+            echo "- CurseForge: ${{ steps.publish_fabric.outputs.curseforge-url }}"
+          } >> "$GITHUB_STEP_SUMMARY"
